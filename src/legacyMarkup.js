@@ -4,19 +4,12 @@ export const legacyMarkup = `
     <div class="header-top">
       <div>
         <h1>Casino FSP MVP</h1>
-        <p>Быстрые бонусные комнаты. Активная игра: «Взлом банка».</p>
       </div>
       <button id="openProfileBtn" class="profile-btn">
         <div class="profile-avatar-small"></div>
         <span id="headerUserName">VIP_Player_1</span>
       </button>
     </div>
-    <nav class="game-nav">
-      <button data-page="bankHack" class="active">Взлом банка</button>
-      <button data-page="race">Гонка</button>
-      <button data-page="cards">Карточная игра</button>
-      <button data-page="arena">Арена</button>
-    </nav>
   </header>
 
   <section id="page-bankHack" class="page active">
@@ -152,7 +145,7 @@ export const legacyMarkup = `
         <div id="roomSummary" class="room-summary">Комната не выбрана</div>
         <div class="actions">
           <button id="joinRoomBtn" disabled>Войти в комнату (резерв)</button>
-          <button id="buyBoostBtn" class="secondary" disabled>Купить буст</button>
+          <button id="buyBoostBtn" class="boost-btn" disabled>🔥 Купить Буст</button>
           <button id="startWaitingBtn" disabled>Запустить таймер ожидания</button>
           <button id="quickReplayBtn" class="secondary" style="display: none;" disabled>Повторить игру</button>
         </div>
@@ -198,36 +191,43 @@ export const legacyMarkup = `
         <p id="roundStatus" class="status">Ожидание старта раунда.</p>
       </section>
 
-      <div class="grid two">
-        <section class="panel">
-          <h2>Журнал backend-розыгрыша</h2>
-          <pre id="backendLog" class="backend-log">Записи пока нет</pre>
-        </section>
-        <section class="panel">
-          <h2>История раундов</h2>
-          <div id="historyList" class="history-list"></div>
-        </section>
-      </div>
-
       <section class="panel">
-        <h2>Конфигуратор комнаты (админ)</h2>
-        <div class="form-grid">
-          <label>Места <input id="cfgSeats" type="number" min="2" max="10" value="6" /></label>
-          <label>Цена входа <input id="cfgEntryFee" type="number" min="1" value="100" /></label>
-          <label>Процент фонда (%) <input id="cfgPrizePercent" type="number" min="1" max="100" value="85" /></label>
-          <label>Буст доступен
-            <select id="cfgBoostEnabled">
-              <option value="yes" selected>Да</option>
-              <option value="no">Нет</option>
-            </select>
-          </label>
-          <label>Цена буста <input id="cfgBoostPrice" type="number" min="1" value="60" /></label>
-        </div>
-        <p id="cfgWarning" class="status"></p>
-        <div class="actions">
-          <button id="saveConfigBtn">Сохранить конфигурацию</button>
-        </div>
+        <h2>История раундов</h2>
+        <div id="historyList" class="history-list"></div>
       </section>
+    </div>
+  </section>
+
+  <section id="page-admin" class="page" style="display: none;">
+    <div class="panel">
+      <div style="margin-bottom: 1rem;">
+        <button id="backFromAdminBtn" class="secondary">← На начальную страницу</button>
+      </div>
+      <h2>Конфигуратор комнаты (админ)</h2>
+      <div class="form-grid">
+        <label>Места <input id="cfgSeats" type="number" min="2" max="10" value="6" /></label>
+        <label>Цена входа <input id="cfgEntryFee" type="number" min="1" value="100" /></label>
+        <label>Процент фонда (%) <input id="cfgPrizePercent" type="number" min="1" max="100" value="85" /></label>
+        <label>Буст доступен
+          <select id="cfgBoostEnabled">
+            <option value="yes" selected>Да</option>
+            <option value="no">Нет</option>
+          </select>
+        </label>
+        <label>Цена буста <input id="cfgBoostPrice" type="number" min="1" value="60" /></label>
+      </div>
+      
+      <div class="admin-analysis" style="margin-top: 1.5rem; padding: 1.25rem; background: #f8f9fb; border-radius: 12px; border: 1px solid var(--border);">
+        <h3 style="margin-top: 0;">Анализ конфигурации</h3>
+        <div id="adminAnalysisReport" style="font-size: 0.95rem; color: #444; line-height: 1.6;">
+          Измените параметры, чтобы увидеть анализ конфигурации.
+        </div>
+      </div>
+      
+      <p id="cfgWarning" class="status"></p>
+      <div class="actions">
+        <button id="saveConfigBtn">Сохранить конфигурацию</button>
+      </div>
     </div>
   </section>
 
@@ -246,20 +246,5 @@ export const legacyMarkup = `
       </div>
     </div>
   </div>
-
-  <section id="page-race" class="page panel placeholder">
-    <h2>Гонка</h2>
-    <p>Пока эта функция не готова. Игра будет добавлена в следующих итерациях.</p>
-  </section>
-
-  <section id="page-cards" class="page panel placeholder">
-    <h2>Карточная игра</h2>
-    <p>Пока эта функция не готова. Игра будет добавлена в следующих итерациях.</p>
-  </section>
-
-  <section id="page-arena" class="page panel placeholder">
-    <h2>Арена</h2>
-    <p>Пока эта функция не готова. Игра будет добавлена в следующих итерациях.</p>
-  </section>
 </main>
 `;

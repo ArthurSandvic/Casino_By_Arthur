@@ -24,6 +24,9 @@ const el = {
   backToListBtn: document.getElementById("backToListBtn"),
   viewSelection: document.getElementById("view-selection"),
   viewRoom: document.getElementById("view-room"),
+  viewAdmin: document.getElementById("page-admin"),
+  backFromAdminBtn: document.getElementById("backFromAdminBtn"),
+  adminAnalysisReport: document.getElementById("adminAnalysisReport"),
   fsTransitionDoor: document.getElementById("fsTransitionDoor"),
   roomStatus: document.getElementById("roomStatus"),
   participants: document.getElementById("participants"),
@@ -837,7 +840,26 @@ function renderHistory() {
   state.history.forEach((r) => {
     const row = document.createElement("div");
     row.className = "history-item";
-    row.textContent = `${r.ts} | ${r.roomId} | победитель: ${r.winner}${r.isBot ? " (бот)" : ""} | фонд: ${r.prizeFund} | буст: ${r.boostUsed ? "да" : "нет"}`;
+    
+    const isUser = !r.isBot && r.winner === state.user.name;
+    const winnerClass = isUser ? "history-winner is-user" : "history-winner";
+    
+    row.innerHTML = `
+      <div class="history-item-left">
+        <div class="history-time">${r.ts} • ${r.roomId}</div>
+        <div class="history-details">
+          <div class="${winnerClass}">
+            ${r.winner}
+            ${r.isBot ? '<span class="history-badge badge-bot">БОТ</span>' : ''}
+          </div>
+          ${r.boostUsed ? '<span class="history-badge badge-boost">С БУСТОМ</span>' : ''}
+        </div>
+      </div>
+      <div class="history-prize">
+        <div class="history-prize-amount">+${r.prizeFund} б.</div>
+        <div class="history-prize-label">Приз</div>
+      </div>
+    `;
     el.historyList.appendChild(row);
   });
 }
@@ -957,7 +979,11 @@ function renderBackendLog(payload) {
     lines.push(`- ${p.name}: base=${p.weight.toFixed(2)}, final=${p.finalWeight.toFixed(3)}${p.boost ? " (boost)" : ""}`);
   });
   lines.push(`winnerId: ${payload.winnerId}`);
-  el.backendLog.textContent = lines.join("\n");
+  if (el.backendLog) {
+    el.backendLog.textContent = lines.join("\n");
+  } else {
+    console.log("Backend Log:\n" + lines.join("\n"));
+  }
 }
 
 function startWaiting() {
@@ -1048,6 +1074,56 @@ function saveConfig() {
   renderRoomSummary();
   el.cfgWarning.className = "status success";
   el.cfgWarning.textContent = "Конфигурация сохранена. Список комнат обновлен.";
+  updateAdminAnalysis();
+}
+
+function updateAdminAnalysis() {
+  const seats = Number.parseInt(el.cfgSeats.value, 10) || 6;
+  const entryFee = Number.parseInt(el.cfgEntryFee.value, 10) || 100;
+  const prizePercent = Number.parseInt(el.cfgPrizePercent.value, 10) || 85;
+  const boostEnabled = el.cfgBoostEnabled.value === "yes";
+  const boostPrice = Number.parseInt(el.cfgBoostPrice.value, 10) || 60;
+  
+  if (!el.adminAnalysisReport) return;
+  
+  const totalPool = entryFee * seats;
+  const prizeFund = Math.floor(totalPool * (prizePercent / 100));
+  const organizerProfit = totalPool - prizeFund;
+  
+  let html = `<p><strong>Общий пул (доход):</strong> ${totalPool} б.</p>`;
+  html += `<p><strong>Призовой фонд (выплата):</strong> ${prizeFund} б.</p>`;
+  html += `<p><strong>Базовая прибыль:</strong> ${organizerProfit} б.</p>`;
+  
+  const warnings = [];
+  const pros = [];
+  
+  if (prizePercent < 60) {
+    warnings.push("⚠️ Призовой фонд слишком мал. Игроки сочтут комнату непривлекательной.");
+  } else if (prizePercent > 95) {
+    warnings.push("⚠️ Призовой фонд слишком велик. Вы почти ничего не заработаете с базовых игр.");
+  } else {
+    pros.push("✅ Призовой фонд сбалансирован.");
+  }
+  
+  if (boostEnabled) {
+    const boostImpact = boostPrice / entryFee;
+    if (boostImpact > 2.0) {
+      warnings.push("⚠️ Буст стоит слишком дорого по сравнению со входом, его редко будут покупать.");
+    } else if (boostImpact < 0.4) {
+      warnings.push("⚠️ Буст слишком дешёвый. Массовая покупка нарушит баланс и отпугнет обычных игроков.");
+    } else {
+      pros.push("✅ Цена буста находится в разумных пределах.");
+    }
+  }
+  
+  if (warnings.length > 0) {
+    html += `<div style="color: var(--danger); margin-top: 0.8rem;">${warnings.join("<br>")}</div>`;
+  }
+  if (pros.length > 0) {
+    html += `<div style="color: var(--success); margin-top: 0.8rem;">${pros.join("<br>")}</div>`;
+  }
+  
+  el.adminAnalysisReport.innerHTML = html;
 }
 
 function setupPageNavigation() {
@@ -1096,6 +1172,22 @@ function bindEvents() {
   if (el.cancelEditProfileBtn) el.cancelEditProfileBtn.addEventListener("click", closeEditProfile);
   if (el.saveProfileBtn) el.saveProfileBtn.addEventListener("click", saveEditProfile);
 
+  if (el.backFromAdminBtn) {
+    el.backFromAdminBtn.addEventListener("click", () => {
+      window.history.pushState({}, '', '/');
+      if (el.viewAdmin) el.viewAdmin.style.display = "none";
+      el.viewSelection.style.display = "block";
+    });
+  }
+
+  const cfgInputs = [el.cfgSeats, el.cfgEntryFee, el.cfgPrizePercent, el.cfgBoostEnabled, el.cfgBoostPrice];
+  cfgInputs.forEach(input => {
+    if (input) {
+      input.addEventListener("input", updateAdminAnalysis);
+      input.addEventListener("change", updateAdminAnalysis);
+    }
+  });
+
   el.buyBoostBtn.addEventListener("mouseenter", () => {
     const room = getSelectedRoom();
     if (!room || !room.boostEnabled || state.boostBought || el.buyBoostBtn.disabled) return;
@@ -1119,6 +1211,16 @@ function init() {
   renderRooms();
   renderRoomSummary();
   renderHistory();
+  
+  if (window.location.pathname.includes('/admin')) {
+    el.viewSelection.style.display = "none";
+    el.viewRoom.style.display = "none";
+    if (el.viewProfile) el.viewProfile.style.display = "none";
+    if (el.viewAdmin) {
+      el.viewAdmin.style.display = "block";
+      updateAdminAnalysis();
+    }
+  }
 }
 
 init();
